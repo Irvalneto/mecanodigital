@@ -3,7 +3,8 @@ import os
 import re
 import sys
 
-from gen import SYMBOL_D
+import gen
+from gen import GRAFITE, SOLDA, favicon, symbol
 
 M = sys.argv[1]
 SVG = os.path.join(M, "logo", "svg")
@@ -16,9 +17,19 @@ def inline(name, cls=""):
     return s
 
 
-def sym(color, cls="sym"):
+def sym(spec=(SOLDA, GRAFITE), cls="sym"):
+    return f'<svg class="{cls}" viewBox="6.89 3 50.22 58" aria-hidden="true">{symbol(spec)}</svg>'
+
+
+def fav(cls="sym"):
+    return f'<svg class="{cls}" viewBox="6.89 3 50.22 58" aria-hidden="true">{favicon(SOLDA, GRAFITE)}</svg>'
+
+
+def no_border(cls="sym"):
+    """Como era antes: porca laranja sem borda, M vazado (usado no exemplo de erro)."""
+    d = gen.OUTER_D + gen.M_FULL_D
     return (f'<svg class="{cls}" viewBox="6.89 3 50.22 58" aria-hidden="true">'
-            f'<path fill="{color}" fill-rule="evenodd" d="{SYMBOL_D}"/></svg>')
+            f'<path fill="{SOLDA}" fill-rule="evenodd" d="{d}"/></svg>')
 
 
 H = inline("mecano-horizontal-cor-fundo-claro.svg")
@@ -38,7 +49,7 @@ colors = [
     ("Solda", "#FF5A1F", "255 90 31", "C0 M79 Y90 K0", "Pantone 1655 C (aprox.)",
      "Símbolo, botões, destaques. Como texto, só sobre grafite (6,2:1)."),
     ("Grafite", "#0E0D0B", "14 13 11", "C60 M50 Y50 K100", "Preto rico",
-     "Fundos escuros, texto principal (17,8:1 sobre papel)."),
+     "Fundos escuros, texto principal (17,8:1 sobre papel), borda e M do símbolo."),
     ("Papel", "#F4F2EC", "244 242 236", "C0 M1 Y3 K4", "—",
      "Fundo claro padrão; texto sobre grafite."),
     ("Aço", "#A29C90", "162 156 144", "C0 M4 Y11 K36", "—",
@@ -52,9 +63,9 @@ donts = [
     ("Girar", f'<div style="transform:rotate(-12deg)">{H_SHORT}</div>'),
     ("Trocar as cores", f'<div style="filter:hue-rotate(170deg)">{H_SHORT}</div>'),
     ("Aplicar sombra ou brilho", f'<div style="filter:drop-shadow(0 6px 6px rgba(255,90,31,.8))">{H_SHORT}</div>'),
-    ("Símbolo laranja sobre laranja", f'<div class="on-solda">{inline("mecano-horizontal-curta-cor-fundo-claro.svg")}</div>'),
+    ("Tirar a borda no fundo claro", f'<div class="fake nb">{no_border("fake-sym")}<b>MECANO</b></div>'),
     ("Reescrever o nome em outra fonte",
-     f'<div class="fake">{sym("#FF5A1F", "fake-sym")}<span>Mecano</span></div>'),
+     f'<div class="fake">{sym(cls="fake-sym")}<span>Mecano</span></div>'),
 ]
 
 apps = [
@@ -82,7 +93,7 @@ app_html = "".join(
 
 email_sig = open(os.path.join(M, "aplicacoes", "assinatura-email.html"), encoding="utf-8").read()
 email_sig = re.sub(r"<!--.*?-->", "", email_sig, flags=re.S).replace(
-    "[INSERIR: URL pública]/marca/logo/png/mecano-simbolo-solda-128.png", "logo/png/mecano-simbolo-solda-128.png")
+    "[INSERIR: URL pública]/marca/logo/png/mecano-simbolo-cor-128.png", "logo/png/mecano-simbolo-cor-128.png")
 
 html = f"""<meta charset="utf-8">
 <title>Manual de marca Mecano</title>
@@ -219,6 +230,7 @@ html = f"""<meta charset="utf-8">
   .on-solda {{ background: var(--solda); padding: 18px 22px; border-radius: 8px; }}
   .fake {{ display: flex; align-items: center; gap: 10px; font: italic 600 34px/1 Georgia, serif; color: var(--grafite); }}
   .dont .stage svg.fake-sym {{ width: 34px; }}
+  .fake.nb b {{ font: 800 26px/1 var(--ui); font-stretch: 125%; letter-spacing: -.01em; font-style: normal; }}
 
   /* aplicações */
   .apps {{ display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }}
@@ -241,7 +253,7 @@ html = f"""<meta charset="utf-8">
         <h1>A peça que <em>prende tudo</em> no lugar.</h1>
         <p>Como usar a marca Mecano: assinaturas, cores, tipografia e aplicações.</p>
       </div>
-      {sym("#FF5A1F", "big")}
+      {sym(cls="big")}
     </div>
   </div>
 </header>
@@ -259,8 +271,8 @@ html = f"""<meta charset="utf-8">
       <p>A Mecano entrega produto digital que funciona em produção. O símbolo usa a peça mais simples de uma montagem mecânica, a porca sextavada, que só faz sentido quando tudo em volta está bem apertado.</p>
     </div>
     <div class="concept">
-      <article><h3>Sextavado</h3><p>A forma de porca: precisão, montagem, estrutura. Cantos levemente arredondados, como peça usinada, para não ficar agressivo em tamanhos grandes.</p></article>
-      <article><h3>O mesmo M</h3><p>O M vazado é a mesma letra da palavra MECANO, na Archivo Expanded 800. Símbolo e nome falam a mesma língua e se reconhecem separados.</p></article>
+      <article><h3>Sextavado com borda</h3><p>A forma de porca: precisão, montagem, estrutura. A borda grafite separa o laranja de fundos claros, onde ele sozinho teria pouco contraste, e se funde aos fundos escuros.</p></article>
+      <article><h3>O mesmo M</h3><p>O M é a mesma letra da palavra MECANO, na Archivo Expanded 800, e tem a mesma cor grafite do nome. Símbolo e nome falam a mesma língua e se reconhecem separados.</p></article>
       <article><h3>Laranja-solda</h3><p>A cor do metal no ponto de solda. É a única cor de ação da marca: se tudo é laranja, nada é laranja. O resto é grafite e papel.</p></article>
     </div>
   </section>
@@ -276,7 +288,7 @@ html = f"""<meta charset="utf-8">
         <div class="tile light sm"><span class="label">Horizontal curta</span>{H_SHORT}</div>
         <div class="lockups" style="grid-template-columns:1fr 1fr">
           <div class="tile dark v"><span class="label">Vertical</span>{V_DARK}</div>
-          <div class="tile dark"><span class="label">Símbolo</span>{sym("#FF5A1F")}</div>
+          <div class="tile dark"><span class="label">Símbolo</span>{sym()}</div>
         </div>
       </div>
     </div>
@@ -294,12 +306,12 @@ html = f"""<meta charset="utf-8">
           <div><dt>Área de proteção</dt><dd>x = ½ da altura do símbolo, nos quatro lados.</dd></div>
           <div><dt>Horizontal com descritor</dt><dd>Mínimo de 140 px de largura na tela ou 35 mm impressa. Abaixo disso, use a curta.</dd></div>
           <div><dt>Horizontal curta</dt><dd>Mínimo de 96 px ou 24 mm.</dd></div>
-          <div><dt>Símbolo</dt><dd>Mínimo de 16 px ou 5 mm. Funciona como favicon.</dd></div>
+          <div><dt>Símbolo</dt><dd>Mínimo de 32 px ou 8 mm. Abaixo disso, até 16 px, use a versão sem borda (favicon): em tamanho pequeno a borda vira borrão.</dd></div>
         </dl>
         <div class="min">
           <figure><div style="width:140px">{H}</div><figcaption>140 px</figcaption></figure>
           <figure><div style="width:96px">{H_SHORT}</div><figcaption>96 px</figcaption></figure>
-          <figure>{sym("#FF5A1F", "s16")}<figcaption>16 px</figcaption></figure>
+          <figure>{fav("s16")}<figcaption>16 px · favicon</figcaption></figure>
         </div>
       </div>
     </div>
@@ -308,7 +320,7 @@ html = f"""<meta charset="utf-8">
   <section id="versoes" aria-labelledby="h-versoes">
     <div class="head">
       <div><span class="label n">04 · Versões de cor</span><h2 id="h-versoes">Cor quando dá, uma cor quando precisa</h2></div>
-      <p>O M do símbolo é vazado: ele sempre mostra o fundo. Por isso a marca funciona em qualquer uma das versões abaixo sem arquivo extra.</p>
+      <p>Em cores, a porca é laranja e a borda e o M são grafite; no fundo escuro a borda se funde ao fundo. Em uma cor só, a porca fica vazada e mostra o fundo, com borda e M na cor da impressão.</p>
     </div>
     <div class="variants">{variant_html}</div>
   </section>
@@ -365,7 +377,7 @@ html = f"""<meta charset="utf-8">
 ├── manual.html                  este manual
 ├── logo/
 │   ├── svg/   horizontal · horizontal-curta · vertical  ×  cor-fundo-claro · cor-fundo-escuro · mono-grafite · mono-papel · mono-solda
-│   │          simbolo-solda · simbolo-grafite · simbolo-papel · icone-app · avatar-solda · avatar-grafite
+│   │          simbolo-cor · simbolo-grafite · simbolo-papel · favicon · icone-app · avatar-solda · avatar-grafite
 │   └── png/   as mesmas versões; símbolo em 128 · 512 · 1024 px; ícone de app em 180 · 192 · 512 px
 └── aplicacoes/
     ├── cartao-visita-frente.svg · cartao-visita-verso.svg      90 × 50 mm + 2 mm de sangria

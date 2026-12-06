@@ -26,9 +26,10 @@ BRANCO = "#FFFFFF"
 
 
 # ------------------------------------------------------------------
-# Símbolo: porca sextavada com o M vazado em duas peças espelhadas
-# (a folga central é o "encaixe": tudo encaixa, nada é colado).
-# Grade 64×64. fill-rule evenodd -> o M é furo de verdade.
+# Símbolo: porca sextavada laranja com borda grossa e M em grafite.
+# Em cores: sextavado grafite (borda + M) por baixo da porca laranja,
+# que tem o M recortado. Em uma cor: borda e M na cor, porca vazada.
+# Grade 64×64; o sextavado externo ocupa y 3..61, x 6.9..57.1.
 # ------------------------------------------------------------------
 def _hex_path(cx=32.0, cy=32.0, R=29.0, r=3.2):
     pts = [(cx + R * math.cos(math.radians(a)), cy + R * math.sin(math.radians(a)))
@@ -49,14 +50,36 @@ def _hex_path(cx=32.0, cy=32.0, R=29.0, r=3.2):
     return "".join(segs) + "Z"
 
 
-SYMBOL_D = None  # preenchido depois que a fonte carrega (o M vazado é o M da Archivo)
-SYMBOL_BOX = (0, 0, 64, 64)  # sextavado ocupa y 3..61, x 6.9..57.1
+COS30 = math.cos(math.radians(30))
+HEX_R = 29.0      # raio de vértice do sextavado externo
+HEX_CORNER = 3.2  # raio de canto do sextavado externo
+BORDER = 3.6      # espessura da borda (perpendicular ao lado)
+
+OUTER_D = NUT_D = M_D = M_FULL_D = None  # preenchidos depois que a fonte carrega
 
 
-def symbol(color, x=0.0, y=0.0, size=64.0):
+def _inset_hex(t):
+    """Sextavado concêntrico recuado t, com canto ajustado para a faixa ter espessura constante."""
+    R = HEX_R - t / COS30
+    return _hex_path(R=R, r=max(HEX_CORNER - t, 0.4)), R
+
+
+def symbol(spec, x=0.0, y=0.0, size=64.0):
+    """spec = cor (str) para a versão de uma cor, ou (porca, tinta) para a versão em cores."""
     s = size / 64
-    return (f'<path transform="translate({x:.3f} {y:.3f}) scale({s:.5f})" '
-            f'fill="{color}" fill-rule="evenodd" d="{SYMBOL_D}"/>')
+    tf = f'transform="translate({x:.3f} {y:.3f}) scale({s:.5f})"'
+    if isinstance(spec, tuple):
+        fill, ink = spec
+        return (f'<path {tf} fill="{ink}" d="{OUTER_D}"/>'
+                f'<path {tf} fill="{fill}" fill-rule="evenodd" d="{NUT_D}{M_D}"/>')
+    return f'<path {tf} fill="{spec}" fill-rule="evenodd" d="{OUTER_D}{NUT_D}{M_D}"/>'
+
+
+def favicon(fill, ink, x=0.0, y=0.0, size=64.0):
+    """Versão sem borda para 16–31 px: porca laranja inteira com o M em grafite."""
+    s = size / 64
+    tf = f'transform="translate({x:.3f} {y:.3f}) scale({s:.5f})"'
+    return f'<path {tf} fill="{fill}" d="{OUTER_D}"/><path {tf} fill="{ink}" d="{M_FULL_D}"/>'
 
 
 # ------------------------------------------------------------------
@@ -106,17 +129,23 @@ class Face:
 ARCHIVO = Face(os.path.join(FONTS, "archivo-125-800.ttf"))
 MONO = Face(os.path.join(FONTS, "jbmono-500.ttf"))
 
-def _build_symbol():
-    """Sextavado + o mesmo M da palavra, centrado óptico no sextavado."""
-    m_width = 29.0
-    cap = m_width / ARCHIVO.width("M", 1.0)
+def m_path(width):
+    """O mesmo M da palavra, centrado (centro óptico levemente acima do geométrico)."""
+    cap = width / ARCHIVO.width("M", 1.0)
     w = ARCHIVO.width("M", cap)
-    # centro óptico: M um pouco acima do centro geométrico
     d, _ = ARCHIVO.path("M", cap, 32 - w / 2, 32 + cap / 2 - 0.3)
-    return _hex_path() + d
+    return d
 
 
-SYMBOL_D = _build_symbol()
+def _build_symbol():
+    global OUTER_D, NUT_D, M_D, M_FULL_D
+    OUTER_D = _hex_path(R=HEX_R, r=HEX_CORNER)
+    NUT_D, r_nut = _inset_hex(BORDER)
+    M_D = m_path(r_nut)
+    M_FULL_D = m_path(29.0)
+
+
+_build_symbol()
 
 WORD = "MECANO"
 DESC = "SOLUÇÕES DIGITAIS"
@@ -189,8 +218,8 @@ def vertical(sym_c, word_c, desc_c, pad=0):
 
 VARIANTS = {
     # nome: (símbolo, palavra, descritor, fundo de prévia)
-    "cor-fundo-claro": (SOLDA, GRAFITE, GRAFITE, PAPEL),
-    "cor-fundo-escuro": (SOLDA, PAPEL, ACO, GRAFITE),
+    "cor-fundo-claro": ((SOLDA, GRAFITE), GRAFITE, GRAFITE, PAPEL),
+    "cor-fundo-escuro": ((SOLDA, GRAFITE), PAPEL, ACO, GRAFITE),
     "mono-grafite": (GRAFITE, GRAFITE, GRAFITE, BRANCO),
     "mono-papel": (PAPEL, PAPEL, PAPEL, GRAFITE),
     "mono-solda": (GRAFITE, GRAFITE, GRAFITE, SOLDA),
@@ -213,14 +242,16 @@ def main():
         write(os.path.join(svg_dir, f"mecano-horizontal-curta-{name}.svg"), svg_doc(w, h, b, "Mecano"))
         w, h, b = vertical(sc, wc, dc)
         write(os.path.join(svg_dir, f"mecano-vertical-{name}.svg"), svg_doc(w, h, b, title))
-    for name, c in {"solda": SOLDA, "grafite": GRAFITE, "papel": PAPEL}.items():
-        write(os.path.join(svg_dir, f"mecano-simbolo-{name}.svg"), svg_doc(64, 64, symbol(c), "Mecano"))
-    # Ícone de app / favicon com fundo
-    icon = f'<rect width="64" height="64" rx="14" fill="{GRAFITE}"/>' + symbol(SOLDA, 7, 7, 50)
+    for name, spec in {"cor": (SOLDA, GRAFITE), "grafite": GRAFITE, "papel": PAPEL}.items():
+        write(os.path.join(svg_dir, f"mecano-simbolo-{name}.svg"), svg_doc(64, 64, symbol(spec), "Mecano"))
+    # Favicon (16–31 px): sem borda, que nesses tamanhos vira borrão
+    write(os.path.join(svg_dir, "mecano-favicon.svg"), svg_doc(64, 64, favicon(SOLDA, GRAFITE), "Mecano"))
+    # Ícone de app: a borda grafite se funde ao fundo grafite
+    icon = f'<rect width="64" height="64" rx="14" fill="{GRAFITE}"/>' + symbol((SOLDA, GRAFITE), 7, 7, 50)
     write(os.path.join(svg_dir, "mecano-icone-app.svg"), svg_doc(64, 64, icon, "Mecano"))
     avatar = f'<rect width="64" height="64" fill="{SOLDA}"/>' + symbol(GRAFITE, 12, 12, 40)
     write(os.path.join(svg_dir, "mecano-avatar-solda.svg"), svg_doc(64, 64, avatar, "Mecano"))
-    avatar2 = f'<rect width="64" height="64" fill="{GRAFITE}"/>' + symbol(SOLDA, 12, 12, 40)
+    avatar2 = f'<rect width="64" height="64" fill="{GRAFITE}"/>' + symbol((SOLDA, GRAFITE), 12, 12, 40)
     write(os.path.join(svg_dir, "mecano-avatar-grafite.svg"), svg_doc(64, 64, avatar2, "Mecano"))
     print("ok", len(os.listdir(svg_dir)), "svgs")
 

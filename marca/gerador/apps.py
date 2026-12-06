@@ -70,7 +70,7 @@ def business_card():
             f'.c{{font:400 24px Archivo,Arial,sans-serif;fill:{GRAFITE}}}'
             f'.l{{font:500 15px "JetBrains Mono",monospace;letter-spacing:2px;fill:#6B655B}}</style>'
             f'<rect x="{-B}" y="{-B}" width="{W + 2 * B}" height="{H + 2 * B}" fill="{PAPEL}"/>'
-            f'{symbol(SOLDA, 600, 190, 420)}'
+            f'{symbol((SOLDA, GRAFITE), 600, 190, 420)}'
             f'<text class="n" x="70" y="130">[INSERIR: Nome]</text>'
             f'<text class="r" x="70" y="172">[INSERIR: CARGO]</text>'
             f'<text class="l" x="70" y="300">TEL</text><text class="c" x="190" y="301">[INSERIR: telefone]</text>'
@@ -121,7 +121,7 @@ def post_cta():
 
 def avatars():
     S = 1080
-    for name, bg, fg in (("solda", SOLDA, GRAFITE), ("grafite", GRAFITE, SOLDA)):
+    for name, bg, fg in (("solda", SOLDA, GRAFITE), ("grafite", GRAFITE, (SOLDA, GRAFITE))):
         k = 560  # símbolo cabe no círculo de recorte das redes
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {S} {S}" width="{S}" height="{S}">'
                f'<title>Avatar Mecano</title><rect width="{S}" height="{S}" fill="{bg}"/>'
@@ -134,11 +134,11 @@ def avatars():
 # ------------------------------------------------------------------
 def email_signature():
     html = f"""<!-- Assinatura de e-mail Mecano. Troque os [INSERIR] e hospede o PNG do símbolo
-     (marca/logo/png/mecano-simbolo-solda-128.png) numa URL pública antes de usar. -->
+     (marca/logo/png/mecano-simbolo-cor-128.png) numa URL pública antes de usar. -->
 <table cellpadding="0" cellspacing="0" border="0" role="presentation" style="font-family:Arial,Helvetica,sans-serif;color:{GRAFITE};">
   <tr>
     <td style="padding-right:16px;vertical-align:top;">
-      <img src="[INSERIR: URL pública]/marca/logo/png/mecano-simbolo-solda-128.png" width="56" height="56" alt="Mecano" style="display:block;border:0;">
+      <img src="[INSERIR: URL pública]/marca/logo/png/mecano-simbolo-cor-128.png" width="56" height="56" alt="Mecano" style="display:block;border:0;">
     </td>
     <td style="border-left:2px solid {SOLDA};padding-left:16px;vertical-align:top;">
       <div style="font-size:16px;font-weight:bold;line-height:22px;">[INSERIR: Nome]</div>

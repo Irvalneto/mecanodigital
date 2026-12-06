@@ -11,6 +11,8 @@ pip install fonttools uharfbuzz
 python gen.py ..       # marca/logo/svg
 python apps.py ..      # marca/aplicacoes
 python manual.py ..    # marca/manual.html
+node png.mjs ..        # PNGs a partir dos SVGs (Playwright + Chromium)
 ```
 
-Os PNGs foram exportados a partir dos SVGs com um navegador headless (Playwright).
+O símbolo tem duas formas: com borda grafite (a partir de 32 px) e sem borda
+(`mecano-favicon`, para 16–31 px, onde a borda vira borrão).
