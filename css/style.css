@@ -171,7 +171,7 @@ mark.hl {
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   font-family: var(--font-display);
   font-stretch: 125%;
   font-weight: 800;
@@ -183,7 +183,9 @@ mark.hl {
   text-decoration: none;
   min-height: 44px;
 }
-.logo svg { width: 26px; height: 30px; }
+/* no fundo escuro a borda grafite some: o símbolo cresce para a porca
+   laranja manter o mesmo tamanho visual ao lado da palavra */
+.logo svg { width: 29.4px; height: 34px; }
 
 .nav-primary { display: none; }
 .nav-primary ul { list-style: none; display: flex; gap: var(--sp-2); margin: 0; padding: 0; }
